@@ -46,7 +46,15 @@ const PROGS = [
 
 const $ = (id) => document.getElementById(id);
 const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
-const images = FR.map((u) => { const i = new Image(); i.src = u; return i; });
+// L'animation se charge après la page, en version légère sur téléphone
+const petit = window.matchMedia('(max-width: 760px)').matches;
+const vues = petit ? FR.map((u) => u.replace('hero/', 'hero-m/')) : FR;
+const images = [];
+function charger() {
+  const eco = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
+  if (eco || calme.matches) return Promise.resolve(false);
+  return Promise.all(vues.map((u, k) => { const i = new Image(); i.src = u; return i.decode().then(() => { images[k] = i; }, () => {}); })).then(() => true);
+}
 
 // Titre qui se colore, téléphones qui montent et cercle qui se remplit au défilement
 function peindre() {
@@ -86,15 +94,14 @@ function reveler() {
 let boucle = 0, pose = -1, reps = 1;
 function poser(e) {
   const k = Math.round(e * (FR.length - 1)), i = images[k];
-  if (k !== pose && i.complete && i.naturalWidth) { pose = k; $('heros').src = FR[k]; }
+  if (k === pose || !i) return;
+  if (pose < 0 && $('heros-m')) $('heros-m').remove();
+  pose = k; $('heros').src = vues[k];
 }
 function demarrer() {
   cancelAnimationFrame(boucle);
-  document.querySelectorAll('video').forEach((v) => {
-    v.muted = true;
-    if (calme.matches) { v.removeAttribute('autoplay'); v.pause(); } else { const p = v.play(); if (p) p.catch(() => {}); }
-  });
-  if (calme.matches) { images[17].decode().then(() => poser(17 / 23), () => {}); return; }
+  document.querySelectorAll('video').forEach((v) => { if (calme.matches) v.pause(); });
+  if (calme.matches || !images.length) return;
   const UP = 750, HOLD = 1900, DOWN = 1000, REST = 350, T = UP + HOLD + DOWN + REST, F = 15 / 23;
   const ease = (x) => 1 - Math.pow(1 - x, 2), io = (x) => x * x * (3 - 2 * x);
   let t0 = null, n = 0;
@@ -183,7 +190,19 @@ fiche.addEventListener('click', (e) => { if (e.target === fiche) fiche.close(); 
 // Menu du téléphone : il se ferme après un choix ou un clic à côté
 document.addEventListener('click', (e) => { const m = $('menu'); if (m.open && (e.target.closest('.mp a') || !m.contains(e.target))) m.open = false; });
 
-window.addEventListener('scroll', () => { peindre(); reveler(); }, { passive: true });
+// Une vidéo se télécharge et tourne seulement quand elle arrive à l'écran
+const oeil = new IntersectionObserver((liste) => liste.forEach(({ target: v, isIntersecting }) => {
+  if (!isIntersecting) { v.pause(); return; }
+  if (calme.matches) return;
+  if (!v.src) v.src = v.dataset.src;
+  v.muted = true; const p = v.play(); if (p) p.catch(() => {});
+}), { rootMargin: '200px 0px' });
+document.querySelectorAll('video').forEach((v) => oeil.observe(v));
+
+let attente = false;
+window.addEventListener('scroll', () => { if (attente) return; attente = true; requestAnimationFrame(() => { attente = false; peindre(); reveler(); }); }, { passive: true });
 window.addEventListener('resize', () => { peindre(); reveler(); });
 calme.addEventListener('change', () => { demarrer(); peindre(); reveler(); });
-rafraichir(); peindre(); demarrer();
+rafraichir(); peindre();
+const lancer = () => setTimeout(() => charger().then((ok) => { if (ok) demarrer(); }), 300);
+if (document.readyState === 'complete') lancer(); else window.addEventListener('load', lancer);
