@@ -73,29 +73,6 @@ function verre(racine) {
   document.body.appendChild(boite.firstChild);
 }
 
-// Yassine suit la souris dans l'accueil, le titre glisse à l'opposé pour la profondeur
-function suivre(racine) {
-  const zone = racine.querySelector('.hr'), perso = racine.querySelector('.db img'), titre = racine.querySelector('.hr h1');
-  if (!zone || !perso || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {};
-  const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let x = 0, y = 0, cx = 0, cy = 0, boucle = 0, avant = 0;
-  perso.style.transformOrigin = '59% 100%'; perso.style.willChange = 'transform';
-  const pas = (t) => {
-    const k = 1 - Math.exp(-Math.min(50, t - avant || 16) / 130); avant = t;
-    cx += (x - cx) * k; cy += (y - cy) * k;
-    const fini = Math.abs(x - cx) + Math.abs(y - cy) < 0.002;
-    if (fini) { cx = x; cy = y; }
-    perso.style.transform = 'perspective(1300px) translate3d(' + (cx * 38).toFixed(2) + 'px,' + (cy * 14).toFixed(2) + 'px,0) rotateY(' + (cx * 9).toFixed(3) + 'deg) rotateX(' + (cy * -2.5).toFixed(3) + 'deg)';
-    if (titre) titre.style.transform = 'translate3d(' + (cx * -14).toFixed(2) + 'px,' + (cy * -6).toFixed(2) + 'px,0)';
-    boucle = fini ? 0 : requestAnimationFrame(pas);
-  };
-  const aller = (a, b) => { x = calme.matches ? 0 : a; y = calme.matches ? 0 : b; if (!boucle) { avant = 0; boucle = requestAnimationFrame(pas); } };
-  const bouge = (e) => { if (e.pointerType === 'touch') return; const r = zone.getBoundingClientRect(); aller((e.clientX - r.left) / r.width * 2 - 1, Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1))); };
-  const sort = () => aller(0, 0);
-  zone.addEventListener('pointermove', bouge, { passive: true }); zone.addEventListener('pointerleave', sort);
-  return () => { zone.removeEventListener('pointermove', bouge); zone.removeEventListener('pointerleave', sort); cancelAnimationFrame(boucle); };
-}
-
 
 const $ = (id) => document.getElementById(id);
 const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -259,6 +236,5 @@ calme.addEventListener('change', () => { demarrer(); peindre(); reveler(); });
 rafraichir(); peindre();
 let minuteur; const poserVerre = () => { clearTimeout(minuteur); minuteur = setTimeout(() => verre(document), 200); };
 window.addEventListener('resize', poserVerre); poserVerre();
-suivre(document);
 const lancer = () => setTimeout(() => charger().then((ok) => { if (ok) demarrer(); }), 300);
 if (document.readyState === 'complete') lancer(); else window.addEventListener('load', lancer);
