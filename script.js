@@ -43,6 +43,36 @@ const PROGS = [
   {"id": "db", "titre": "Séance dos et biceps", "file": "Seance dos et biceps.pdf", "pdf": "programmes/seance-dos-biceps.pdf", "reel": "https://www.instagram.com/reel/Dd7QCLRAKV2/", "note": "La fourchette va de la première à la dernière série.", "jours": [{"nom": "Dos", "lignes": [{"a": "Tirage vertical", "b": "3 séries, 12 à 10"}, {"a": "Tirage vertical à un bras", "b": "2 séries, 12 à 10"}, {"a": "Tirage horizontal à la poulie", "b": "3 séries, 12 à 10"}, {"a": "Rowing T bar", "b": "2 séries, 10 à 8"}, {"a": "Pull over bras tendus", "b": "2 séries, 15"}, {"a": "Extension du dos", "b": "3 séries, 20 à 15"}]}, {"nom": "Biceps", "lignes": [{"a": "Curl au pupitre", "b": "3 séries, 12 à 10"}, {"a": "Curl incliné aux haltères", "b": "3 séries, 12 à 10"}]}]},
   {"id": "tr", "titre": "Séance triceps", "file": "Seance triceps.pdf", "pdf": "programmes/seance-triceps.pdf", "reel": "https://www.instagram.com/reel/DbG3-s0IUOx/", "note": "Contrôle la descente et garde une bonne exécution.", "jours": [{"nom": "Triceps", "lignes": [{"a": "Extension à la poulie, au dessus de la tête", "b": "3 séries, 8 à 12, contrôlées"}, {"a": "Développé couché prise serrée", "b": "3 séries, 6 à 10, lourd"}, {"a": "Extension à la poulie", "b": "3 séries, 10 à 15"}, {"a": "Barre au front", "b": "2 séries, 10 à 12"}]}]}
 ];
+// Verre liquide : dans Chrome et Edge sur ordinateur, les bords du verre courbent l'image derrière
+function verre(racine) {
+  let svg = document.getElementById('verres');
+  if (svg) svg.remove();
+  const large = window.innerWidth > 1160 && navigator.userAgentData;
+  let defs = '';
+  racine.querySelectorAll('.cd, .dm, .hc .lo').forEach((el, i) => {
+    el.style.backdropFilter = '';
+    if (!large) return;
+    const w = el.offsetWidth, h = el.offsetHeight, r = Math.min(parseFloat(getComputedStyle(el).borderRadius) || 0, h / 2), bord = Math.min(26, h / 2.4);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'), d = x.createImageData(w, h);
+    for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) {
+      const px = u + 0.5 - w / 2, py = v + 0.5 - h / 2, qx = Math.abs(px) - w / 2 + r, qy = Math.abs(py) - h / 2 + r;
+      const coin = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)), dans = r - coin - Math.min(Math.max(qx, qy), 0);
+      const f = Math.pow(Math.max(0, 1 - Math.max(dans, 0) / bord), 2);
+      const nx = coin > 0 ? Math.max(qx, 0) / coin : qx > qy ? 1 : 0, ny = coin > 0 ? Math.max(qy, 0) / coin : qx > qy ? 0 : 1;
+      const k = 4 * (v * w + u);
+      d.data[k] = 128 - 127 * f * nx * Math.sign(px); d.data[k + 1] = 128 - 127 * f * ny * Math.sign(py); d.data[k + 2] = 128; d.data[k + 3] = 255;
+    }
+    x.putImageData(d, 0, 0);
+    defs += '<filter id="verre' + i + '" x="0" y="0" width="' + w + '" height="' + h + '" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="' + c.toDataURL() + '" x="0" y="0" width="' + w + '" height="' + h + '" result="carte"/><feDisplacementMap in="SourceGraphic" in2="carte" scale="' + Math.round(bord * 3) + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    el.style.backdropFilter = 'blur(2px) url(#verre' + i + ') saturate(1.5)';
+  });
+  if (!defs) return;
+  const boite = document.createElement('div');
+  boite.innerHTML = '<svg id="verres" width="0" height="0" aria-hidden="true" style="position:absolute">' + defs + '</svg>';
+  document.body.appendChild(boite.firstChild);
+}
+
 
 const $ = (id) => document.getElementById(id);
 const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -204,5 +234,7 @@ window.addEventListener('scroll', () => { if (attente) return; attente = true; r
 window.addEventListener('resize', () => { peindre(); reveler(); });
 calme.addEventListener('change', () => { demarrer(); peindre(); reveler(); });
 rafraichir(); peindre();
+let minuteur; const poserVerre = () => { clearTimeout(minuteur); minuteur = setTimeout(() => verre(document), 200); };
+window.addEventListener('resize', poserVerre); poserVerre();
 const lancer = () => setTimeout(() => charger().then((ok) => { if (ok) demarrer(); }), 300);
 if (document.readyState === 'complete') lancer(); else window.addEventListener('load', lancer);
