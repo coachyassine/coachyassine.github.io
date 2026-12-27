@@ -159,6 +159,9 @@ document.querySelectorAll('[data-programme]').forEach((b) => b.addEventListener(
 $('fermer').addEventListener('click', () => fiche.close());
 fiche.addEventListener('click', (e) => { if (e.target === fiche) fiche.close(); });
 
+// Menu du téléphone : il se ferme après un choix ou un clic à côté
+document.addEventListener('click', (e) => { const m = $('menu'); if (m.open && (e.target.closest('.mp a') || !m.contains(e.target))) m.open = false; });
+
 window.addEventListener('scroll', () => { peindre(); reveler(); }, { passive: true });
 window.addEventListener('resize', () => { peindre(); reveler(); });
 calme.addEventListener('change', () => { demarrer(); peindre(); reveler(); });
