@@ -30,6 +30,7 @@ input[type=range]{accent-color:#FF7A1A}
 @media (max-width:760px){.cd,.bt a{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (prefers-reduced-transparency:reduce){.lg{background:#2446BE}}
 @media (prefers-reduced-motion:reduce){.lg{transition:none}}
+a[href*="instagram.com"],a[href*="ig.me"]{color:#fff!important;text-decoration:none!important}a.lo[href],dialog a:not(.lo)[href]{color:#0C0F17!important}.ft a[href*="ig.me"]{color:#D5DDFA!important}
 .mn{display:none;position:relative}.mn summary{width:44px;height:44px;border-radius:22px;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .mn .m2,.mn[open] .m1{display:none}.mn[open] .m2{display:inline}
 .mp{position:absolute;right:0;top:54px;width:min(270px,calc(100vw - 56px));box-sizing:border-box;padding:10px 20px;border-radius:24px;background:#fff;box-shadow:0 24px 60px rgba(5,10,45,.4)}
