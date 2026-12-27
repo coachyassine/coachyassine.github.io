@@ -17,6 +17,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .fo{position:absolute;box-sizing:border-box;width:272px;height:580px;border-radius:44px;border:7px solid #05070F;outline:1.5px solid #7C8FE0;background:#0E1B5C;box-shadow:0 30px 60px rgba(5,10,45,.5);padding:14px 18px;overflow:hidden;color:#fff;font-size:14px;line-height:1.35}
 @media (max-width:1240px){.pk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sc{display:none}.ph{overflow:visible}.f1{left:-4px!important;transform:rotate(-7deg) scale(.9)!important;transform-origin:0 0}.f2{left:clamp(170px,19vw,232px)!important;transform:rotate(6deg) scale(.9)!important;transform-origin:0 0}}
 @media (max-width:860px){.pk{grid-template-columns:minmax(0,1fr)}.ph{order:2;height:430px;margin-top:36px;width:350px;justify-self:center}.f1{left:-14px!important;transform:rotate(-7deg) scale(.86)!important;transform-origin:0 0}.f2{left:124px!important;transform:rotate(6deg) scale(.86)!important;transform-origin:0 0}}
+.vr .tr a::after{content:"";position:absolute;top:0;right:0;width:700px;height:900px}.vr .tr a>*{position:relative;z-index:1}.f1 button::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0}.f2 a::after{content:"";position:absolute;left:-150px;top:-190px;width:340px;height:640px}
+a,button,summary{-webkit-tap-highlight-color:rgba(255,122,26,.25);touch-action:manipulation}a[style*="line-height: 52px"]:active,button:active{opacity:.82}
 .wh{background:#fff}.wh.bl::before,.wh.bl::after{background:radial-gradient(circle at 100% 0,transparent 27.5px,#fff 28px)}
 dialog::backdrop{background:rgba(6,9,20,.72)}summary{list-style:none}summary::-webkit-details-marker{display:none}
 details[open] .pl{transform:rotate(45deg)}

@@ -131,9 +131,30 @@ function rafraichir() {
 document.querySelectorAll('.choix').forEach((b) => b.addEventListener('click', () => { but = b.dataset.but; rafraichir(); }));
 $('nom').addEventListener('input', rafraichir);
 $('freq').addEventListener('input', rafraichir);
+function copier(texte) {
+  const secours = () => {
+    const t = document.createElement('textarea');
+    t.value = texte; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:0;top:0;opacity:0;font-size:16px';
+    document.body.append(t); t.select(); t.setSelectionRange(0, texte.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove(); return ok;
+  };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(texte).then(() => true, secours);
+  return Promise.resolve(secours());
+}
 $('envoyer').addEventListener('click', () => {
-  if (navigator.clipboard) navigator.clipboard.writeText(message()).then(() => { $('envoyer').textContent = 'Message copié, colle-le dans le DM'; }, () => {});
+  copier(message()).then((ok) => { $('envoyer').textContent = ok ? 'Message copié, colle-le dans le DM' : 'Copie le message ci-dessus, puis colle-le'; });
 });
+
+// Dans l'application Instagram ou Facebook, un PDF ne se télécharge pas directement :
+// sur Android on l'ouvre dans le navigateur du téléphone, sur iPhone on l'affiche dans la page
+const appli = /Instagram|FBA[NV]/i.test(navigator.userAgent), android = /Android/i.test(navigator.userAgent);
+function pdf(lien, chemin, nom) {
+  const adresse = new URL(chemin, location.href);
+  lien.href = appli && android ? 'intent://' + adresse.host + adresse.pathname + '#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(adresse.href) + ';end' : adresse.href;
+  if (appli) lien.removeAttribute('download'); else lien.download = nom;
+}
+if (appli) document.querySelectorAll('a[download][href$=".pdf"]').forEach((l) => pdf(l, l.getAttribute('href'), ''));
 
 // Fiche d'un programme gratuit
 const fiche = $('fiche');
@@ -141,7 +162,7 @@ function ouvrir(id) {
   const p = PROGS.find((x) => x.id === id);
   $('f-titre').textContent = p.titre;
   $('f-note').textContent = p.note;
-  $('f-pdf').href = p.pdf; $('f-pdf').download = p.file;
+  pdf($('f-pdf'), p.pdf, p.file);
   $('f-video').href = p.reel;
   $('f-jours').replaceChildren(...p.jours.map((j) => {
     const s = document.createElement('div'), h = document.createElement('h3');
