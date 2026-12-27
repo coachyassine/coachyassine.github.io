@@ -30,7 +30,7 @@ input[type=range]{accent-color:#FF7A1A}
 @media (max-width:760px){.cd,.bt a{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (prefers-reduced-transparency:reduce){.lg{background:#2446BE}}
 @media (prefers-reduced-motion:reduce){.lg{transition:none}}
-a[href*="instagram.com"],a[href*="ig.me"]{color:#fff!important;text-decoration:none!important}a.lo[href],dialog a:not(.lo)[href]{color:#0C0F17!important}.ft a[href*="ig.me"]{color:#D5DDFA!important}
+.so{display:flex;gap:8px}a[href*="instagram.com"],a[href*="tiktok.com"],a[href*="ig.me"]{color:#fff!important;text-decoration:none!important}a.lo[href],dialog a:not(.lo)[href]{color:#0C0F17!important}.ft a[href*="ig.me"]{color:#D5DDFA!important}
 .mn{display:none;position:relative}.mn summary{width:44px;height:44px;border-radius:22px;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .mn .m2,.mn[open] .m1{display:none}.mn[open] .m2{display:inline}
 .mp{position:absolute;right:0;top:54px;width:min(270px,calc(100vw - 56px));box-sizing:border-box;padding:10px 20px;border-radius:24px;background:#fff;box-shadow:0 24px 60px rgba(5,10,45,.4)}
@@ -61,6 +61,8 @@ a[href*="instagram.com"],a[href*="ig.me"]{color:#fff!important;text-decoration:n
 #contact a{padding-left:12px!important;padding-right:12px!important}
 .ft a[href^="#"],.ft a[href*="ig.me"]{line-height:44px!important}
 }
+@media (max-width:420px){.so{gap:6px}.so a:first-child{font-size:13px!important;line-height:44px!important;padding:0 12px!important}.so a+a{width:44px!important;height:44px!important}}
+@media (max-width:340px){.so a:first-child{font-size:12px!important;padding:0 8px!important}}
 @media (max-width:374px){.hc>div{display:none}.fe{grid-template-columns:auto!important}.pg button{font-size:14px!important}.pg article>div:last-child{padding:4px 10px 10px!important}.ph{transform:scale(.88);transform-origin:50% 100%}}
 .choix{font:inherit;font-weight:600;min-height:48px;padding:0 22px;border-radius:24px;cursor:pointer;border:1px solid #8A92A6;background:#FFFFFF;color:#0C0F17}
 .choix[aria-pressed=true]{border-color:#0C0F17;background:#0C0F17;color:#FFFFFF}
