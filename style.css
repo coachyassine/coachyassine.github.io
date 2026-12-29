@@ -65,7 +65,7 @@ figcaption span+span{color:#fff}
 .guides img{width:100%;height:auto}
 .guides article>div{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 h3{margin:0;font-weight:200;font-size:clamp(26px,2.6vw,38px);line-height:1.15;letter-spacing:-.02em}
-.guides p{font-size:15px}#nutrition .note{margin-top:36px}
+.guides p{font-size:15px}#nutrition .note,#transformations .note{margin-top:36px}
 
 /* Suivi */
 #suivi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 6vw;align-items:center}
