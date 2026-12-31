@@ -6,13 +6,14 @@ new IntersectionObserver(([e]) => {
   else video.pause();
 }).observe(video);
 
-// Dans l'application Instagram ou Facebook, un PDF ne s'ouvre pas dans un nouvel onglet :
-// sur Android on l'ouvre dans le navigateur du téléphone, sur iPhone on l'affiche dans la page
-if (/Instagram|FBA[NV]/i.test(navigator.userAgent)) {
+// Dans Instagram, Facebook ou TikTok, un téléchargement direct ou un nouvel onglet peut rester sans effet :
+// on ouvre le PDF dans la page, et sur Android (Instagram, Facebook) dans le navigateur du téléphone
+const ua = navigator.userAgent;
+if (/Instagram|FBA[NV]|TikTok|musical_ly|Bytedance/i.test(ua)) {
   document.querySelectorAll('a[data-pdf]').forEach((lien) => {
     const u = new URL(lien.getAttribute('href'), location.href);
-    lien.removeAttribute('target');
-    if (/Android/i.test(navigator.userAgent)) lien.href = 'intent://' + u.host + u.pathname + '#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end';
+    lien.removeAttribute('target'); lien.removeAttribute('download');
+    if (/Android/i.test(ua) && /Instagram|FBA[NV]/i.test(ua)) lien.href = 'intent://' + u.host + u.pathname + '#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end';
   });
 }
 
